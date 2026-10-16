@@ -1,0 +1,59 @@
+-- ========================================================================
+-- SCHEMA SQL CHO SUPABASE POSTGRESQL (NUTRICARE BACKEND)
+-- HƯỚNG DẪN: Sao chép toàn bộ nội dung file này và dán vào mục SQL Editor 
+-- trên trang quản trị Supabase Dashboard, sau đó nhấn "Run".
+-- ========================================================================
+
+-- 1. Bảng lưu trữ Tài khoản Người dùng (Google Auth)
+CREATE TABLE IF NOT EXISTS users (
+    id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
+    google_id VARCHAR(255) UNIQUE NOT NULL,
+    email VARCHAR(255) UNIQUE NOT NULL,
+    name VARCHAR(255),
+    avatar_url TEXT,
+    created_at TIMESTAMP WITH TIME ZONE DEFAULT NOW(),
+    updated_at TIMESTAMP WITH TIME ZONE DEFAULT NOW()
+);
+
+-- 2. Bảng lưu trữ Hồ sơ Dinh dưỡng (Backup từ máy người dùng)
+CREATE TABLE IF NOT EXISTS user_profiles (
+    user_id UUID PRIMARY KEY REFERENCES users(id) ON DELETE CASCADE,
+    dob VARCHAR(50),
+    weight NUMERIC,
+    height NUMERIC,
+    gender VARCHAR(10),
+    activity_factor NUMERIC,
+    goal VARCHAR(50),
+    medical_conditions JSONB DEFAULT '[]'::jsonb,
+    medical_flags VARCHAR(10) DEFAULT '00000',
+    bmr NUMERIC,
+    tdee NUMERIC,
+    target_calories NUMERIC,
+    budget_protein NUMERIC,
+    budget_carb NUMERIC,
+    budget_fat NUMERIC,
+    budget_fiber NUMERIC,
+    ceiling_sugar NUMERIC,
+    ceiling_sodium NUMERIC,
+    ceiling_sat_fat NUMERIC,
+    ceiling_protein_kidney NUMERIC,
+    updated_at TIMESTAMP WITH TIME ZONE DEFAULT NOW()
+);
+
+-- 3. Bảng lưu trữ Lịch sử Tra cứu (Chỉ backup số liệu và text, không lưu ảnh nặng)
+CREATE TABLE IF NOT EXISTS scan_history (
+    id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
+    user_id UUID REFERENCES users(id) ON DELETE CASCADE,
+    local_id INTEGER,
+    food_name VARCHAR(255) NOT NULL,
+    weight NUMERIC,
+    nutrition_data JSONB NOT NULL,
+    main_group VARCHAR(255),
+    created_at TIMESTAMP WITH TIME ZONE DEFAULT NOW(),
+    updated_at TIMESTAMP WITH TIME ZONE DEFAULT NOW()
+);
+
+-- Tạo Index để tối ưu tốc độ truy vấn khi đồng bộ dữ liệu
+CREATE INDEX IF NOT EXISTS idx_users_google_id ON users(google_id);
+CREATE INDEX IF NOT EXISTS idx_scan_history_user_id ON scan_history(user_id);
+CREATE INDEX IF NOT EXISTS idx_scan_history_local_id ON scan_history(user_id, local_id);
