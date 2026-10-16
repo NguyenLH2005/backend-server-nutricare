@@ -13,9 +13,10 @@ export class AppController {
   @Get()
   getRoot() {
     return {
-      message: 'NutriCare Backend API is running.',
+      status: 'online',
+      message: 'NutriCare Backend API is running successfully!',
       version: '1.0.0',
-      docs: '/api',
+      health: '/api/health',
     };
   }
 }

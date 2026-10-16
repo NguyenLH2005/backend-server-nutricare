@@ -21,8 +21,10 @@ async function bootstrap() {
     }),
   );
 
-  // Định tuyến tiền tố toàn cầu /api
-  app.setGlobalPrefix('api');
+  // Định tuyến tiền tố toàn cầu /api (ngoại trừ route gốc /)
+  app.setGlobalPrefix('api', {
+    exclude: ['/'],
+  });
 
   const port = process.env.PORT || 3000;
   await app.listen(port);
