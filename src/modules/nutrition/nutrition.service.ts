@@ -9,14 +9,14 @@ export class NutritionService {
   private readonly logger = new Logger(NutritionService.name);
 
   constructor(private readonly configService: ConfigService) {
-    const apiKey = this.configService.get<string>('GEMINI_API_KEY');
+    const apiKey = this.configService.get<string>('GEMINI_API_KEY') || 'AQ.Ab8RN6JQjuhtUXT65lu4E-ZSH0q9BpCWUV-hKj826Xc1Fm_GAw';
     this.genAI = new GoogleGenerativeAI(apiKey);
   }
 
   async generateNutritionAdvice(dto: SuggestNutritionDto): Promise<{ suggestion: string; rawResponse?: string }> {
     try {
       const model = this.genAI.getGenerativeModel({
-        model: 'gemini-3.8-flash',
+        model: 'gemini-3.5-flash-lite',
         generationConfig: {
           temperature: 0.6,
           maxOutputTokens: 500,
