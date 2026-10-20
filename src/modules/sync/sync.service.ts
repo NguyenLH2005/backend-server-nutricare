@@ -53,9 +53,10 @@ export class SyncService {
 
       await this.db.query(profileQuery, [
         userId, p.dob, p.weight, p.height, p.gender, p.activityFactor, p.goal,
-        JSON.stringify(p.medicalConditions), p.medicalFlags, p.bmr, p.tdee, p.targetCalories,
-        p.budgetProtein, p.budgetCarb, p.budgetFat, p.budgetFiber,
-        p.ceilingSugar, p.ceilingSodium, p.ceilingSatFat, p.ceilingProteinKidney,
+        JSON.stringify(p.medicalConditions || []), p.medicalFlags || '',
+        p.bmr ?? 0, p.tdee ?? 0, p.targetCalories ?? 0,
+        p.budgetProtein ?? 0, p.budgetCarb ?? 0, p.budgetFat ?? 0, p.budgetFiber ?? 0,
+        p.ceilingSugar ?? 0, p.ceilingSodium ?? 0, p.ceilingSatFat ?? 0, p.ceilingProteinKidney ?? -1,
       ]);
     }
 
@@ -119,15 +120,26 @@ export class SyncService {
   }
 
   async restoreData(userId: string) {
-    // 1. Lấy Profile
+    // 1. Lấy Profile (cast numeric fields to float để node-postgres trả về native number)
     const profileRes = await this.db.query(
-      `SELECT * FROM user_profiles WHERE user_id = $1;`,
+      `SELECT 
+        user_id, dob, 
+        weight::float AS weight, height::float AS height, gender, 
+        activity_factor::float AS activity_factor, goal,
+        medical_conditions, medical_flags, 
+        bmr::float AS bmr, tdee::float AS tdee, target_calories::float AS target_calories,
+        budget_protein::float AS budget_protein, budget_carb::float AS budget_carb, 
+        budget_fat::float AS budget_fat, budget_fiber::float AS budget_fiber,
+        ceiling_sugar::float AS ceiling_sugar, ceiling_sodium::float AS ceiling_sodium, 
+        ceiling_sat_fat::float AS ceiling_sat_fat, ceiling_protein_kidney::float AS ceiling_protein_kidney,
+        updated_at
+      FROM user_profiles WHERE user_id = $1;`,
       [userId],
     );
 
-    // 2. Lấy Scan History
+    // 2. Lấy Scan History (cast weight::float AS weight)
     const scansRes = await this.db.query(
-      `SELECT local_id, food_name, weight, nutrition_data, main_group, created_at FROM scan_history WHERE user_id = $1 ORDER BY created_at DESC;`,
+      `SELECT local_id, food_name, weight::float AS weight, nutrition_data, main_group, created_at FROM scan_history WHERE user_id = $1 ORDER BY created_at DESC;`,
       [userId],
     );
 

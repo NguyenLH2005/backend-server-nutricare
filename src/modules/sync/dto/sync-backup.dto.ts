@@ -1,4 +1,4 @@
-import { IsArray, IsNumber, IsObject, IsOptional, IsString, ValidateNested } from 'class-validator';
+import { IsArray, IsDefined, IsNumber, IsOptional, IsString, ValidateNested } from 'class-validator';
 import { Type } from 'class-transformer';
 
 export class ScanSyncItemDto {
@@ -12,8 +12,8 @@ export class ScanSyncItemDto {
   @IsOptional()
   weight?: number;
 
-  @IsObject()
-  nutritionData: Record<string, any>;
+  @IsDefined()
+  nutritionData: any;
 
   @IsString()
   mainGroup: string;
@@ -49,37 +49,48 @@ export class ProfileSyncDto {
   medicalFlags: string;
 
   @IsNumber()
-  bmr: number;
+  @IsOptional()
+  bmr?: number;
 
   @IsNumber()
-  tdee: number;
+  @IsOptional()
+  tdee?: number;
 
   @IsNumber()
-  targetCalories: number;
+  @IsOptional()
+  targetCalories?: number;
 
   @IsNumber()
-  budgetProtein: number;
+  @IsOptional()
+  budgetProtein?: number;
 
   @IsNumber()
-  budgetCarb: number;
+  @IsOptional()
+  budgetCarb?: number;
 
   @IsNumber()
-  budgetFat: number;
+  @IsOptional()
+  budgetFat?: number;
 
   @IsNumber()
-  budgetFiber: number;
+  @IsOptional()
+  budgetFiber?: number;
 
   @IsNumber()
-  ceilingSugar: number;
+  @IsOptional()
+  ceilingSugar?: number;
 
   @IsNumber()
-  ceilingSodium: number;
+  @IsOptional()
+  ceilingSodium?: number;
 
   @IsNumber()
-  ceilingSatFat: number;
+  @IsOptional()
+  ceilingSatFat?: number;
 
   @IsNumber()
-  ceilingProteinKidney: number;
+  @IsOptional()
+  ceilingProteinKidney?: number;
 }
 
 export class SyncBackupDto {
