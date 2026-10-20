@@ -15,7 +15,7 @@ import { JwtStrategy } from './jwt.strategy';
       useFactory: (config: ConfigService) => ({
         secret: config.get<string>('JWT_SECRET') || 'nutricare_default_jwt_secret',
         signOptions: {
-          expiresIn: (config.get<string>('JWT_EXPIRES_IN') || '7d') as any,
+          expiresIn: (config.get<string>('JWT_EXPIRES_IN') || '90d') as any,
         },
       }),
     }),
