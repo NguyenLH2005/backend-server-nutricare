@@ -1,9 +1,14 @@
 import { NestFactory } from '@nestjs/core';
 import { AppModule } from './app.module';
 import { ValidationPipe } from '@nestjs/common';
+import { json, urlencoded } from 'express';
 
 async function bootstrap() {
   const app = await NestFactory.create(AppModule);
+
+  // Mở rộng giới hạn dung lượng Payload lên 50MB để hỗ trợ đồng bộ ảnh nén Base64
+  app.use(json({ limit: '50mb' }));
+  app.use(urlencoded({ extended: true, limit: '50mb' }));
 
   // Cho phép CORS để Flutter App / Web gọi API không bị chặn
   app.enableCors({
