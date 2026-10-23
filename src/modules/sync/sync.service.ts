@@ -20,12 +20,14 @@ export class SyncService {
           medical_conditions, medical_flags, bmr, tdee, target_calories,
           budget_protein, budget_carb, budget_fat, budget_fiber,
           ceiling_sugar, ceiling_sodium, ceiling_sat_fat, ceiling_protein_kidney,
+          allergies, is_obesity_mode,
           updated_at
         ) VALUES (
           $1, $2, $3, $4, $5, $6, $7,
           $8, $9, $10, $11, $12,
           $13, $14, $15, $16,
           $17, $18, $19, $20,
+          $21, $22,
           NOW()
         )
         ON CONFLICT (user_id) DO UPDATE SET
@@ -48,6 +50,8 @@ export class SyncService {
           ceiling_sodium = EXCLUDED.ceiling_sodium,
           ceiling_sat_fat = EXCLUDED.ceiling_sat_fat,
           ceiling_protein_kidney = EXCLUDED.ceiling_protein_kidney,
+          allergies = EXCLUDED.allergies,
+          is_obesity_mode = EXCLUDED.is_obesity_mode,
           updated_at = NOW();
       `;
 
@@ -57,6 +61,7 @@ export class SyncService {
         p.bmr ?? 0, p.tdee ?? 0, p.targetCalories ?? 0,
         p.budgetProtein ?? 0, p.budgetCarb ?? 0, p.budgetFat ?? 0, p.budgetFiber ?? 0,
         p.ceilingSugar ?? 0, p.ceilingSodium ?? 0, p.ceilingSatFat ?? 0, p.ceilingProteinKidney ?? -1,
+        JSON.stringify(p.allergies || []), !!p.isObesityMode,
       ]);
     }
 
@@ -132,6 +137,7 @@ export class SyncService {
         budget_fat::float AS budget_fat, budget_fiber::float AS budget_fiber,
         ceiling_sugar::float AS ceiling_sugar, ceiling_sodium::float AS ceiling_sodium, 
         ceiling_sat_fat::float AS ceiling_sat_fat, ceiling_protein_kidney::float AS ceiling_protein_kidney,
+        allergies, is_obesity_mode,
         updated_at
       FROM user_profiles WHERE user_id = $1;`,
       [userId],

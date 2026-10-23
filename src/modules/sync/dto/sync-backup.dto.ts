@@ -48,6 +48,13 @@ export class ProfileSyncDto {
   @IsString()
   medicalFlags: string;
 
+  @IsArray()
+  @IsOptional()
+  allergies?: string[];
+
+  @IsOptional()
+  isObesityMode?: boolean;
+
   @IsNumber()
   @IsOptional()
   bmr?: number;
