@@ -25,7 +25,9 @@ CREATE TABLE IF NOT EXISTS user_profiles (
     activity_factor NUMERIC,
     goal VARCHAR(50),
     medical_conditions JSONB DEFAULT '[]'::jsonb,
-    medical_flags VARCHAR(10) DEFAULT '00000',
+    medical_flags VARCHAR(10) DEFAULT '000000',
+    allergies JSONB DEFAULT '[]'::jsonb,
+    is_obesity_mode BOOLEAN DEFAULT FALSE,
     bmr NUMERIC,
     tdee NUMERIC,
     target_calories NUMERIC,
@@ -39,6 +41,10 @@ CREATE TABLE IF NOT EXISTS user_profiles (
     ceiling_protein_kidney NUMERIC,
     updated_at TIMESTAMP WITH TIME ZONE DEFAULT NOW()
 );
+
+-- Tự động thêm cột nếu bảng user_profiles đã được tạo từ trước (Migration an toàn)
+ALTER TABLE user_profiles ADD COLUMN IF NOT EXISTS allergies JSONB DEFAULT '[]'::jsonb;
+ALTER TABLE user_profiles ADD COLUMN IF NOT EXISTS is_obesity_mode BOOLEAN DEFAULT FALSE;
 
 -- 3. Bảng lưu trữ Lịch sử Tra cứu (Chỉ backup số liệu và text, không lưu ảnh nặng)
 CREATE TABLE IF NOT EXISTS scan_history (
