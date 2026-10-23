@@ -74,21 +74,27 @@ export class SyncService {
           const checkRes = await this.db.query(checkQuery, [userId, scan.localId]);
 
           if (checkRes.rows.length > 0) {
-            // Đã có -> Cập nhật (ví dụ trường hợp sửa khối lượng)
+            // Đã có -> Cập nhật (ví dụ trường hợp sửa khối lượng, bổ sung ảnh)
             const updateQuery = `
               UPDATE scan_history SET
                 food_name = $1,
                 weight = $2,
                 nutrition_data = $3,
                 main_group = $4,
+                original_image_base64 = COALESCE($5, scan_history.original_image_base64),
+                food_image_base64 = COALESCE($6, scan_history.food_image_base64),
+                label_image_base64 = COALESCE($7, scan_history.label_image_base64),
                 updated_at = NOW()
-              WHERE user_id = $5 AND local_id = $6;
+              WHERE user_id = $8 AND local_id = $9;
             `;
             await this.db.query(updateQuery, [
               scan.foodName,
               scan.weight,
               JSON.stringify(scan.nutritionData),
               scan.mainGroup,
+              scan.originalImageBase64 || null,
+              scan.foodImageBase64 || null,
+              scan.labelImageBase64 || null,
               userId,
               scan.localId,
             ]);
@@ -96,8 +102,10 @@ export class SyncService {
             // Chưa có -> Tạo mới
             const insertQuery = `
               INSERT INTO scan_history (
-                user_id, local_id, food_name, weight, nutrition_data, main_group, created_at, updated_at
-              ) VALUES ($1, $2, $3, $4, $5, $6, $7, NOW());
+                user_id, local_id, food_name, weight, nutrition_data, main_group,
+                original_image_base64, food_image_base64, label_image_base64,
+                created_at, updated_at
+              ) VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, NOW());
             `;
             await this.db.query(insertQuery, [
               userId,
@@ -106,6 +114,9 @@ export class SyncService {
               scan.weight,
               JSON.stringify(scan.nutritionData),
               scan.mainGroup,
+              scan.originalImageBase64 || null,
+              scan.foodImageBase64 || null,
+              scan.labelImageBase64 || null,
               scan.createdAt || new Date().toISOString(),
             ]);
           }
@@ -143,9 +154,15 @@ export class SyncService {
       [userId],
     );
 
-    // 2. Lấy Scan History (cast weight::float AS weight)
+    // 2. Lấy Scan History (bao gồm cả ảnh nén base64)
     const scansRes = await this.db.query(
-      `SELECT local_id, food_name, weight::float AS weight, nutrition_data, main_group, created_at FROM scan_history WHERE user_id = $1 ORDER BY created_at DESC;`,
+      `SELECT 
+        local_id, food_name, weight::float AS weight, nutrition_data, main_group, 
+        original_image_base64, food_image_base64, label_image_base64,
+        created_at 
+      FROM scan_history 
+      WHERE user_id = $1 
+      ORDER BY created_at DESC;`,
       [userId],
     );
 

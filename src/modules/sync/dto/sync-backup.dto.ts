@@ -20,6 +20,18 @@ export class ScanSyncItemDto {
 
   @IsString()
   @IsOptional()
+  originalImageBase64?: string;
+
+  @IsString()
+  @IsOptional()
+  foodImageBase64?: string;
+
+  @IsString()
+  @IsOptional()
+  labelImageBase64?: string;
+
+  @IsString()
+  @IsOptional()
   createdAt?: string;
 }
 

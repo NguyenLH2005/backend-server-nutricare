@@ -46,7 +46,7 @@ CREATE TABLE IF NOT EXISTS user_profiles (
 ALTER TABLE user_profiles ADD COLUMN IF NOT EXISTS allergies JSONB DEFAULT '[]'::jsonb;
 ALTER TABLE user_profiles ADD COLUMN IF NOT EXISTS is_obesity_mode BOOLEAN DEFAULT FALSE;
 
--- 3. Bảng lưu trữ Lịch sử Tra cứu (Chỉ backup số liệu và text, không lưu ảnh nặng)
+-- 3. Bảng lưu trữ Lịch sử Tra cứu (Backup số liệu, text và ảnh nén Base64)
 CREATE TABLE IF NOT EXISTS scan_history (
     id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
     user_id UUID REFERENCES users(id) ON DELETE CASCADE,
@@ -55,9 +55,17 @@ CREATE TABLE IF NOT EXISTS scan_history (
     weight NUMERIC,
     nutrition_data JSONB NOT NULL,
     main_group VARCHAR(255),
+    original_image_base64 TEXT,
+    food_image_base64 TEXT,
+    label_image_base64 TEXT,
     created_at TIMESTAMP WITH TIME ZONE DEFAULT NOW(),
     updated_at TIMESTAMP WITH TIME ZONE DEFAULT NOW()
 );
+
+-- Tự động thêm cột lưu ảnh nén Base64 cho scan_history (Migration an toàn)
+ALTER TABLE scan_history ADD COLUMN IF NOT EXISTS original_image_base64 TEXT;
+ALTER TABLE scan_history ADD COLUMN IF NOT EXISTS food_image_base64 TEXT;
+ALTER TABLE scan_history ADD COLUMN IF NOT EXISTS label_image_base64 TEXT;
 
 -- Tạo Index để tối ưu tốc độ truy vấn khi đồng bộ dữ liệu
 CREATE INDEX IF NOT EXISTS idx_users_google_id ON users(google_id);
