@@ -58,14 +58,16 @@ CREATE TABLE IF NOT EXISTS scan_history (
     original_image_base64 TEXT,
     food_image_base64 TEXT,
     label_image_base64 TEXT,
+    ai_suggestion TEXT,
     created_at TIMESTAMP WITH TIME ZONE DEFAULT NOW(),
     updated_at TIMESTAMP WITH TIME ZONE DEFAULT NOW()
 );
 
--- Tự động thêm cột lưu ảnh nén Base64 cho scan_history (Migration an toàn)
+-- Tự động thêm cột lưu ảnh nén Base64 và gợi ý AI cho scan_history (Migration an toàn)
 ALTER TABLE scan_history ADD COLUMN IF NOT EXISTS original_image_base64 TEXT;
 ALTER TABLE scan_history ADD COLUMN IF NOT EXISTS food_image_base64 TEXT;
 ALTER TABLE scan_history ADD COLUMN IF NOT EXISTS label_image_base64 TEXT;
+ALTER TABLE scan_history ADD COLUMN IF NOT EXISTS ai_suggestion TEXT;
 
 -- Tạo Index để tối ưu tốc độ truy vấn khi đồng bộ dữ liệu
 CREATE INDEX IF NOT EXISTS idx_users_google_id ON users(google_id);

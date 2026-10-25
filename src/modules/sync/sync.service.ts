@@ -73,13 +73,14 @@ export class SyncService {
           const origB64 = scan.originalImageBase64 || null;
           const foodB64 = scan.foodImageBase64 || null;
           const labelB64 = scan.labelImageBase64 || null;
+          const aiSuggestion = scan.aiSuggestion || null;
 
           // Kiểm tra xem món ăn với local_id này đã tồn tại trên Cloud của user chưa
           const checkQuery = `SELECT id FROM scan_history WHERE user_id = $1 AND local_id = $2;`;
           const checkRes = await this.db.query(checkQuery, [userId, scan.localId]);
 
           if (checkRes.rows.length > 0) {
-            // Đã có -> Cập nhật (ví dụ trường hợp sửa khối lượng, bổ sung ảnh)
+            // Đã có -> Cập nhật (ví dụ trường hợp sửa khối lượng, bổ sung ảnh, cập nhật gợi ý AI)
             const updateQuery = `
               UPDATE scan_history SET
                 food_name = $1,
@@ -89,8 +90,9 @@ export class SyncService {
                 original_image_base64 = COALESCE($5, scan_history.original_image_base64),
                 food_image_base64 = COALESCE($6, scan_history.food_image_base64),
                 label_image_base64 = COALESCE($7, scan_history.label_image_base64),
+                ai_suggestion = COALESCE($8, scan_history.ai_suggestion),
                 updated_at = NOW()
-              WHERE user_id = $8 AND local_id = $9;
+              WHERE user_id = $9 AND local_id = $10;
             `;
             await this.db.query(updateQuery, [
               scan.foodName,
@@ -100,6 +102,7 @@ export class SyncService {
               origB64,
               foodB64,
               labelB64,
+              aiSuggestion,
               userId,
               scan.localId,
             ]);
@@ -108,9 +111,9 @@ export class SyncService {
             const insertQuery = `
               INSERT INTO scan_history (
                 user_id, local_id, food_name, weight, nutrition_data, main_group,
-                original_image_base64, food_image_base64, label_image_base64,
+                original_image_base64, food_image_base64, label_image_base64, ai_suggestion,
                 created_at, updated_at
-              ) VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, NOW());
+              ) VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, NOW());
             `;
             await this.db.query(insertQuery, [
               userId,
@@ -122,6 +125,7 @@ export class SyncService {
               origB64,
               foodB64,
               labelB64,
+              aiSuggestion,
               scan.createdAt || new Date().toISOString(),
             ]);
           }
@@ -159,11 +163,11 @@ export class SyncService {
       [userId],
     );
 
-    // 2. Lấy Scan History (bao gồm cả ảnh nén base64)
+    // 2. Lấy Scan History (bao gồm cả ảnh nén base64 và gợi ý AI)
     const scansRes = await this.db.query(
       `SELECT 
         local_id, food_name, weight::float AS weight, nutrition_data, main_group, 
-        original_image_base64, food_image_base64, label_image_base64,
+        original_image_base64, food_image_base64, label_image_base64, ai_suggestion,
         created_at 
       FROM scan_history 
       WHERE user_id = $1 

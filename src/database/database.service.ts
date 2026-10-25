@@ -31,6 +31,7 @@ export class DatabaseService implements OnModuleInit, OnModuleDestroy {
         ALTER TABLE scan_history ADD COLUMN IF NOT EXISTS original_image_base64 TEXT;
         ALTER TABLE scan_history ADD COLUMN IF NOT EXISTS food_image_base64 TEXT;
         ALTER TABLE scan_history ADD COLUMN IF NOT EXISTS label_image_base64 TEXT;
+        ALTER TABLE scan_history ADD COLUMN IF NOT EXISTS ai_suggestion TEXT;
       `);
       this.logger.log(' Đã đồng bộ cấu trúc bảng user_profiles và scan_history mới nhất.');
       client.release();

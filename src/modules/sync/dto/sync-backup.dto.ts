@@ -32,6 +32,10 @@ export class ScanSyncItemDto {
 
   @IsString()
   @IsOptional()
+  aiSuggestion?: string;
+
+  @IsString()
+  @IsOptional()
   createdAt?: string;
 }
 
