@@ -45,14 +45,15 @@ HÃY VIẾT MỘT ĐOẠN TƯ VẤN NGẮN GỌN (3-4 CÂU TIẾNG VIỆT, LIỀ
    - Nếu có bệnh: "Tuy nhiên, do bạn bị bệnh [disease], 100g [Tên thực phẩm] đã chiếm [percentCeiling]% lượng [nutrient] bạn có thể nạp vào trong 1 ngày." Sau đó đưa ra nhận định uyển chuyển (nếu % thấp thì trấn an yên tâm sử dụng; nếu % cao thì khuyên cân nhắc/tiết chế).
    - Nếu [diseaseImpact] rỗng hoặc người dùng khỏe mạnh: Bỏ qua câu trên và khẳng định thực phẩm lành mạnh, an tâm dùng.
 3. VẾ 3: Dựa vào khối lượng [holdingWeight_g] bạn đang có, hãy đưa ra một gợi ý sử dụng đơn giản, tự nhiên và hợp lý (ví dụ: lượng này vừa vặn cho 1 bữa ăn, hoặc nên chia làm mấy bữa...).
-4. VẾ 4: "Vì thực phẩm này đã cung cấp một phần [mainGroups], bạn nên dùng thêm [kể tên NGUYÊN LIỆU TƯƠI SỐNG thuộc missingGroups] để bổ sung thêm [missingGroups], đảm bảo đủ dinh dưỡng và tránh các thực phẩm ảnh hưởng tới bệnh của bạn." (Chỉ gợi ý nguyên liệu tươi sống thô, tuyệt đối không gợi ý món nấu chín).
+4. VẾ 4: "Vì thực phẩm này đã cung cấp một phần [mainGroups], bạn nên dùng thêm [kể tên NGUYÊN LIỆU TƯƠI SỐNG thuộc missingGroups] để bổ sung thêm [missingGroups]... đảm bảo đủ dinh dưỡng và tránh các thực phẩm ảnh hưởng tới bệnh của bạn." (Chỉ gợi ý nguyên liệu tươi sống thô, tuyệt đối không gợi ý món nấu chín).
 `.trim();
 
             const result = await model.generateContent(prompt);
             const text = result.response.text().trim();
             return { suggestion: text };
-        } catch (error) {
-            this.logger.error("Lỗi khi gọi Google Gemini API:", error.message);
+        } catch (error: any) {
+            const errorMsg = error?.message || String(error);
+            this.logger.error("Lỗi khi gọi Google Gemini API:", errorMsg);
             throw error;
         }
     }
