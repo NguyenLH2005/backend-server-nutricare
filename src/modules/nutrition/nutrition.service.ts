@@ -18,42 +18,31 @@ export class NutritionService {
       const model = this.genAI.getGenerativeModel({
         model: 'gemini-3.5-flash-lite',
         generationConfig: {
-          temperature: 0.6,
-          maxOutputTokens: 500,
+          temperature: 0.5,
+          maxOutputTokens: 600,
         },
       });
 
-      // Giải mã medicalFlags
-      const flags = dto.medicalFlags || '00000';
-      const diseases: string[] = [];
-      if (flags[0] === '1') diseases.push('Tiểu đường');
-      if (flags[1] === '1') diseases.push('Huyết áp cao');
-      if (flags[2] === '1') diseases.push('Mỡ máu / Tim mạch');
-      if (flags[3] === '1') diseases.push('Gout');
-      if (flags[4] === '1') diseases.push('Bệnh Thận');
-
-      const diseaseText = diseases.length > 0 ? diseases.join(', ') : 'Không có';
-      const warningText = dto.warnings && dto.warnings.length > 0 ? dto.warnings.join('\n') : 'Không có cảnh báo nghiêm trọng.';
-      const missingGroupsText = dto.missingGroups.length > 0 ? dto.missingGroups.join(', ') : 'Đã cân đối';
+      const inputJsonStr = JSON.stringify(dto, null, 2);
 
       const prompt = `
-Bạn là một Bác sĩ Dinh dưỡng chuyên môn cao, thân thiện và thấu hiểu.
-Hãy viết một đoạn tư vấn dinh dưỡng ngắn gọn, súc tích (khoảng 3-4 câu) bằng tiếng Việt cho người dùng dựa trên các số liệu y khoa đã được tính toán dưới đây:
+Bạn là Bác sĩ Dinh dưỡng AI của hệ thống NutriCare.
+NutriCare CHỈ tư vấn NGUYÊN LIỆU NẤU ĂN TƯƠI SỐNG (Raw ingredients), TUYỆT ĐỐI KHÔNG CÓ MÓN ĂN NẤU CHÍN. Bạn phải dùng từ "thực phẩm" hoặc "nguyên liệu", không dùng từ "món ăn" và không gợi ý món đã nấu chín.
 
-THÔNG TIN THỰC PHẨM VÀ NGƯỜI DÙNG:
-- Thực phẩm: ${dto.foodName} (Cung cấp chủ yếu: ${dto.mainGroup})
-- Bệnh lý người dùng: ${diseaseText}
-- Khẩu phần định lượng đã tính chuẩn y khoa (BẮT BUỘC giữ nguyên con số này trong lời khuyên):
-${dto.portionAdvice}
-- Cảnh báo sức khỏe hiện tại: ${warningText}
-- Các nhóm dưỡng chất còn thiếu cần bù đắp trong bữa ăn: ${missingGroupsText}
+Dưới đây là dữ liệu JSON hồ sơ người dùng và nguyên liệu:
+\`\`\`json
+${inputJsonStr}
+\`\`\`
 
-YÊU CẦU ĐẶC BIỆT KHI VIẾT:
-1. Giọng văn ấm áp, khoa học, dễ hiểu.
-2. BẮT BUỘC đưa ra lời khuyên khối lượng ăn dựa đúng theo số gram đã cho ở trên.
-3. Với các nhóm chất còn thiếu (${missingGroupsText}), hãy chủ động gợi ý 1-2 món ăn kèm tươi sống, lành mạnh, ngon miệng và TUYỆT ĐỐI NÉ BỆNH (ví dụ: nếu có bệnh Gout không gợi ý thịt đỏ/hải sản; nếu có Tiểu đường không gợi ý trái cây nhiều đường/cơm trắng; nếu có Bệnh Thận không gợi ý hoa quả giàu kali).
-4. Không dùng markdown quá phức tạp, giữ độ dài vừa phải để hiển thị đẹp mắt trên màn hình ứng dụng di động.
-`;
+HÃY VIẾT MỘT ĐOẠN TƯ VẤN NGẮN GỌN (3-4 CÂU TIẾNG VIỆT, LIỀN MẠCH, TỰ NHIÊN) TUÂN THỦ CẤU TRÚC SAU:
+
+1. VẾ 1: "[Tên thực phẩm] là thực phẩm cung cấp chủ yếu [mainGroups]... 100g [Tên thực phẩm] chiếm [caloriesPercent]% lượng calo bạn cần nạp trong 1 ngày, cùng với đó là [mainGroupsPercent]% lượng [nhóm] trong 1 ngày của bạn." (Nếu là nhóm Vitamin và khoáng chất thì không cần ghi % của nhóm này, chỉ ghi % calo).
+2. VẾ 2: Đọc [diseaseImpact]:
+   - Nếu có bệnh: "Tuy nhiên, do bạn bị bệnh [disease], 100g [Tên thực phẩm] đã chiếm [percentCeiling]% lượng [nutrient] bạn có thể nạp vào trong 1 ngày." Sau đó đưa ra nhận định uyển chuyển (nếu % thấp thì trấn an yên tâm sử dụng; nếu % cao thì khuyên cân nhắc/tiết chế).
+   - Nếu [diseaseImpact] rỗng hoặc người dùng khỏe mạnh: Bỏ qua câu trên và khẳng định thực phẩm lành mạnh, an tâm dùng.
+3. VẾ 3: Dựa vào khối lượng [holdingWeight_g] bạn đang có, hãy đưa ra một gợi ý sử dụng đơn giản, tự nhiên và hợp lý (ví dụ: lượng này vừa vặn cho 1 bữa ăn, hoặc nên chia làm mấy bữa...).
+4. VẾ 4: "Vì thực phẩm này đã cung cấp một phần [mainGroups], bạn nên dùng thêm [kể tên các NGUYÊN LIỆU TƯƠI SỐNG thuộc missingGroups], đảm bảo tránh các thực phẩm ảnh hưởng tới bệnh của bạn." (Chỉ gợi ý nguyên liệu tươi sống thô, tuyệt đối không gợi ý món nấu chín).
+`.trim();
 
       const result = await model.generateContent(prompt);
       const text = result.response.text().trim();

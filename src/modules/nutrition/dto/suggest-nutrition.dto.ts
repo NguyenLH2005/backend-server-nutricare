@@ -1,28 +1,80 @@
-import { IsArray, IsNotEmpty, IsOptional, IsString } from 'class-validator';
+import { IsArray, IsNotEmpty, IsNumber, IsObject, IsString, ValidateNested } from 'class-validator';
+import { Type } from 'class-transformer';
 
-export class SuggestNutritionDto {
+export class UserDto {
+  @IsArray()
+  @IsString({ each: true })
+  medicalConditions: string[];
+
+  @IsArray()
+  @IsString({ each: true })
+  allergies: string[];
+}
+
+export class MainGroupPercentDto {
+  @IsString()
+  group: string;
+
+  @IsNumber()
+  percent: number;
+}
+
+export class DiseaseImpactDto {
+  @IsString()
+  disease: string;
+
+  @IsString()
+  nutrient: string;
+
+  @IsNumber()
+  percentCeiling: number;
+}
+
+export class Metrics100gDto {
+  @IsNumber()
+  caloriesPercent: number;
+
+  @IsArray()
+  @ValidateNested({ each: true })
+  @Type(() => MainGroupPercentDto)
+  mainGroupsPercent: MainGroupPercentDto[];
+
+  @IsArray()
+  @ValidateNested({ each: true })
+  @Type(() => DiseaseImpactDto)
+  diseaseImpact: DiseaseImpactDto[];
+}
+
+export class FoodDto {
   @IsString()
   @IsNotEmpty()
-  foodName: string;
+  name: string;
 
-  @IsString()
-  @IsNotEmpty()
-  mainGroup: string;
+  @IsNumber()
+  holdingWeight_g: number;
 
-  @IsString()
-  @IsNotEmpty()
-  portionAdvice: string;
+  @IsArray()
+  @IsString({ each: true })
+  mainGroups: string[];
 
   @IsArray()
   @IsString({ each: true })
   missingGroups: string[];
 
-  @IsString()
-  @IsNotEmpty()
-  medicalFlags: string;
+  @IsObject()
+  @ValidateNested()
+  @Type(() => Metrics100gDto)
+  metrics100g: Metrics100gDto;
+}
 
-  @IsOptional()
-  @IsArray()
-  @IsString({ each: true })
-  warnings?: string[];
+export class SuggestNutritionDto {
+  @IsObject()
+  @ValidateNested()
+  @Type(() => UserDto)
+  user: UserDto;
+
+  @IsObject()
+  @ValidateNested()
+  @Type(() => FoodDto)
+  food: FoodDto;
 }
