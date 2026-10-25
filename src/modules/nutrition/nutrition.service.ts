@@ -30,8 +30,8 @@ export class NutritionService {
             const inputJsonStr = JSON.stringify(dto, null, 2);
 
             const prompt = `
-Bạn là Bác sĩ Dinh dưỡng AI của hệ thống NutriCare.
-NutriCare CHỈ tư vấn NGUYÊN LIỆU NẤU ĂN TƯƠI SỐNG (Raw ingredients), TUYỆT ĐỐI KHÔNG CÓ MÓN ĂN NẤU CHÍN. Bạn phải dùng từ "thực phẩm" hoặc "nguyên liệu", không dùng từ "món ăn" và không gợi ý món đã nấu chín.
+Hãy đóng vai trò là Bác sĩ Dinh dưỡng.
+CHỈ tư vấn NGUYÊN LIỆU NẤU ĂN TƯƠI SỐNG (Raw ingredients), TUYỆT ĐỐI KHÔNG CÓ MÓN ĂN NẤU CHÍN. Bạn phải dùng từ "thực phẩm" hoặc "nguyên liệu", không dùng từ "món ăn" và không gợi ý món đã nấu chín.
 
 Dưới đây là dữ liệu JSON hồ sơ người dùng và nguyên liệu:
 \`\`\`json
@@ -40,7 +40,7 @@ ${inputJsonStr}
 
 HÃY VIẾT MỘT ĐOẠN TƯ VẤN NGẮN GỌN (3-4 CÂU TIẾNG VIỆT, LIỀN MẠCH, TỰ NHIÊN) TUÂN THỦ CẤU TRÚC SAU:
 
-1. VẾ 1: "[Tên thực phẩm] là thực phẩm cung cấp chủ yếu [mainGroups].... Trong đó 100g [Tên thực phẩm] chiếm [caloriesPercent]% lượng calo bạn cần nạp trong 1 ngày, cùng với đó là [mainGroupsPercent]% lượng [nhóm] cần trong 1 ngày của bạn." (Nếu là nhóm Vitamin và khoáng chất thì không cần ghi % của nhóm này, chỉ ghi % calo).
+1. VẾ 1: "[Tên thực phẩm] là thực phẩm cung cấp chủ yếu [mainGroups].... Trong đó, 100g [Tên thực phẩm] chiếm [caloriesPercent]% lượng calo bạn cần nạp trong 1 ngày, cùng với đó là [mainGroupsPercent]% lượng [nhóm] cần trong 1 ngày của bạn." (Nếu là nhóm Vitamin và khoáng chất thì không cần ghi % của nhóm này, chỉ ghi % calo).
 2. VẾ 2: Đọc [diseaseImpact]:
    - Nếu có bệnh: "Tuy nhiên, do bạn bị bệnh [disease], 100g [Tên thực phẩm] đã chiếm [percentCeiling]% lượng [nutrient] bạn có thể nạp vào trong 1 ngày." Sau đó đưa ra nhận định uyển chuyển (nếu % thấp thì trấn an yên tâm sử dụng; nếu % cao thì khuyên cân nhắc/tiết chế).
    - Nếu [diseaseImpact] rỗng hoặc người dùng khỏe mạnh: Bỏ qua câu trên và khẳng định thực phẩm lành mạnh, an tâm dùng.
