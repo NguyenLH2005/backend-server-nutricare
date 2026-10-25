@@ -6,7 +6,8 @@ import { DatabaseService } from '../../database/database.service';
 
 @Injectable()
 export class AuthService {
-  private googleClient: OAuth2Client;
+  private readonly googleClient: OAuth2Client;
+  private readonly googleClientId?: string;
   private readonly logger = new Logger(AuthService.name);
 
   constructor(
@@ -14,18 +15,16 @@ export class AuthService {
     private readonly jwtService: JwtService,
     private readonly db: DatabaseService,
   ) {
-    const clientId = this.configService.get<string>('GOOGLE_CLIENT_ID');
-    this.googleClient = new OAuth2Client(clientId);
+    this.googleClientId = this.configService.get<string>('GOOGLE_CLIENT_ID');
+    this.googleClient = new OAuth2Client(this.googleClientId);
   }
 
   async loginWithGoogle(idToken: string) {
     try {
-      const clientId = this.configService.get<string>('GOOGLE_CLIENT_ID');
-      
       // Xác thực token với Google OAuth
       const ticket = await this.googleClient.verifyIdToken({
         idToken,
-        audience: clientId || undefined,
+        audience: this.googleClientId || undefined,
       });
 
       const payload = ticket.getPayload();
@@ -64,9 +63,10 @@ export class AuthService {
           avatarUrl: user.avatar_url,
         },
       };
-    } catch (error) {
-      this.logger.error('Lỗi xác thực Google Token:', error.message);
-      throw new UnauthorizedException('Xác thực tài khoản Google thất bại: ' + error.message);
+    } catch (error: any) {
+      const errMsg = error?.message || String(error);
+      this.logger.error('Lỗi xác thực Google Token:', errMsg);
+      throw new UnauthorizedException('Xác thực tài khoản Google thất bại: ' + errMsg);
     }
   }
 }

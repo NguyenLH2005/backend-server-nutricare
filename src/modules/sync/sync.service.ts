@@ -69,6 +69,11 @@ export class SyncService {
     if (dto.scans && dto.scans.length > 0) {
       for (const scan of dto.scans) {
         try {
+          const nutritionJson = JSON.stringify(scan.nutritionData);
+          const origB64 = scan.originalImageBase64 || null;
+          const foodB64 = scan.foodImageBase64 || null;
+          const labelB64 = scan.labelImageBase64 || null;
+
           // Kiểm tra xem món ăn với local_id này đã tồn tại trên Cloud của user chưa
           const checkQuery = `SELECT id FROM scan_history WHERE user_id = $1 AND local_id = $2;`;
           const checkRes = await this.db.query(checkQuery, [userId, scan.localId]);
@@ -90,11 +95,11 @@ export class SyncService {
             await this.db.query(updateQuery, [
               scan.foodName,
               scan.weight,
-              JSON.stringify(scan.nutritionData),
+              nutritionJson,
               scan.mainGroup,
-              scan.originalImageBase64 || null,
-              scan.foodImageBase64 || null,
-              scan.labelImageBase64 || null,
+              origB64,
+              foodB64,
+              labelB64,
               userId,
               scan.localId,
             ]);
@@ -112,18 +117,18 @@ export class SyncService {
               scan.localId,
               scan.foodName,
               scan.weight,
-              JSON.stringify(scan.nutritionData),
+              nutritionJson,
               scan.mainGroup,
-              scan.originalImageBase64 || null,
-              scan.foodImageBase64 || null,
-              scan.labelImageBase64 || null,
+              origB64,
+              foodB64,
+              labelB64,
               scan.createdAt || new Date().toISOString(),
             ]);
           }
 
           syncedLocalIds.push(scan.localId);
-        } catch (err) {
-          this.logger.error(`Lỗi đồng bộ scan item local_id ${scan.localId}:`, err.message);
+        } catch (err: any) {
+          this.logger.error(`Lỗi đồng bộ scan item local_id ${scan.localId}:`, err?.message || String(err));
         }
       }
     }

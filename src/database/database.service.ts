@@ -24,15 +24,18 @@ export class DatabaseService implements OnModuleInit, OnModuleDestroy {
     try {
       const client = await this.pool.connect();
       this.logger.log(' Kết nối thành công tới Supabase PostgreSQL!');
-      // Tự động kiểm tra và đảm bảo các cột mới tồn tại
+      // Tự động kiểm tra và đảm bảo các cột mới tồn tại khớp với schema.sql
       await client.query(`
         ALTER TABLE user_profiles ADD COLUMN IF NOT EXISTS allergies JSONB DEFAULT '[]'::jsonb;
         ALTER TABLE user_profiles ADD COLUMN IF NOT EXISTS is_obesity_mode BOOLEAN DEFAULT FALSE;
+        ALTER TABLE scan_history ADD COLUMN IF NOT EXISTS original_image_base64 TEXT;
+        ALTER TABLE scan_history ADD COLUMN IF NOT EXISTS food_image_base64 TEXT;
+        ALTER TABLE scan_history ADD COLUMN IF NOT EXISTS label_image_base64 TEXT;
       `);
-      this.logger.log(' Đã đảm bảo cấu trúc bảng user_profiles (allergies, is_obesity_mode) mới nhất.');
+      this.logger.log(' Đã đồng bộ cấu trúc bảng user_profiles và scan_history mới nhất.');
       client.release();
-    } catch (error) {
-      this.logger.error(' Lỗi kết nối Supabase PostgreSQL:', error.message);
+    } catch (error: any) {
+      this.logger.error(' Lỗi kết nối Supabase PostgreSQL:', error?.message || String(error));
     }
   }
 
@@ -45,13 +48,14 @@ export class DatabaseService implements OnModuleInit, OnModuleDestroy {
     params?: any[],
   ): Promise<QueryResult<T>> {
     const start = Date.now();
+    const compactSql = text.replace(/\s+/g, ' ').trim();
     try {
       const res = await this.pool.query<T>(text, params);
       const duration = Date.now() - start;
-      this.logger.debug(`Executed query: { text: "${text}", duration: "${duration}ms", rows: ${res.rowCount} }`);
+      this.logger.debug(`Executed query: { text: "${compactSql}", duration: "${duration}ms", rows: ${res.rowCount} }`);
       return res;
-    } catch (error) {
-      this.logger.error(`Query error: "${text}"`, error.stack);
+    } catch (error: any) {
+      this.logger.error(`Query error: "${compactSql}"`, error?.stack || String(error));
       throw error;
     }
   }

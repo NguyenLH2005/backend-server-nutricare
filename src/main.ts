@@ -1,9 +1,10 @@
 import { NestFactory } from '@nestjs/core';
 import { AppModule } from './app.module';
-import { ValidationPipe } from '@nestjs/common';
+import { Logger, ValidationPipe } from '@nestjs/common';
 import { json, urlencoded } from 'express';
 
 async function bootstrap() {
+  const logger = new Logger('Bootstrap');
   const app = await NestFactory.create(AppModule);
 
   // Mở rộng giới hạn dung lượng Payload lên 50MB để hỗ trợ đồng bộ ảnh nén Base64
@@ -33,7 +34,7 @@ async function bootstrap() {
 
   const port = process.env.PORT || 3000;
   await app.listen(port);
-  console.log(`🚀 NutriCare Backend is running on: http://localhost:${port}/api`);
+  logger.log(`NutriCare Backend is running on: http://localhost:${port}/api`);
 }
 
 bootstrap();

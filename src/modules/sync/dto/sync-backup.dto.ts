@@ -1,4 +1,4 @@
-import { IsArray, IsDefined, IsNumber, IsOptional, IsString, ValidateNested } from 'class-validator';
+import { IsArray, IsBoolean, IsDefined, IsNumber, IsOptional, IsString, ValidateNested } from 'class-validator';
 import { Type } from 'class-transformer';
 
 export class ScanSyncItemDto {
@@ -64,6 +64,7 @@ export class ProfileSyncDto {
   @IsOptional()
   allergies?: string[];
 
+  @IsBoolean()
   @IsOptional()
   isObesityMode?: boolean;
 
