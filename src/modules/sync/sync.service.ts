@@ -91,8 +91,11 @@ export class SyncService {
                 food_image_base64 = COALESCE($6, scan_history.food_image_base64),
                 label_image_base64 = COALESCE($7, scan_history.label_image_base64),
                 ai_suggestion = COALESCE($8, scan_history.ai_suggestion),
+                serving_units = COALESCE($9, scan_history.serving_units),
+                consumption_ratio = COALESCE($10, scan_history.consumption_ratio),
+                log_date = COALESCE($11, scan_history.log_date),
                 updated_at = NOW()
-              WHERE user_id = $9 AND local_id = $10;
+              WHERE user_id = $12 AND local_id = $13;
             `;
             await this.db.query(updateQuery, [
               scan.foodName,
@@ -103,17 +106,22 @@ export class SyncService {
               foodB64,
               labelB64,
               aiSuggestion,
+              scan.servingUnits ?? null,
+              scan.consumptionRatio ?? 1.0,
+              scan.logDate ?? null,
               userId,
               scan.localId,
             ]);
           } else {
             // Chưa có -> Tạo mới
+            const effectiveLogDate = scan.logDate || (scan.createdAt ? scan.createdAt.substring(0, 10) : new Date().toISOString().substring(0, 10));
             const insertQuery = `
               INSERT INTO scan_history (
                 user_id, local_id, food_name, weight, nutrition_data, main_group,
                 original_image_base64, food_image_base64, label_image_base64, ai_suggestion,
+                serving_units, consumption_ratio, log_date,
                 created_at, updated_at
-              ) VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, NOW());
+              ) VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, $12, $13, $14, NOW());
             `;
             await this.db.query(insertQuery, [
               userId,
@@ -126,6 +134,9 @@ export class SyncService {
               foodB64,
               labelB64,
               aiSuggestion,
+              scan.servingUnits ?? null,
+              scan.consumptionRatio ?? 1.0,
+              effectiveLogDate,
               scan.createdAt || new Date().toISOString(),
             ]);
           }
@@ -163,11 +174,14 @@ export class SyncService {
       [userId],
     );
 
-    // 2. Lấy Scan History (bao gồm cả ảnh nén base64 và gợi ý AI)
+    // 2. Lấy Scan History (bao gồm cả ảnh nén base64, gợi ý AI và trường khẩu phần chuẩn)
     const scansRes = await this.db.query(
       `SELECT 
         local_id, food_name, weight::float AS weight, nutrition_data, main_group, 
         original_image_base64, food_image_base64, label_image_base64, ai_suggestion,
+        serving_units::float AS serving_units,
+        consumption_ratio::float AS consumption_ratio,
+        log_date::text AS log_date,
         created_at 
       FROM scan_history 
       WHERE user_id = $1 

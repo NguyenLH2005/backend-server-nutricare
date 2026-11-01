@@ -12,6 +12,18 @@ export class ScanSyncItemDto {
   @IsOptional()
   weight?: number;
 
+  @IsNumber()
+  @IsOptional()
+  servingUnits?: number;
+
+  @IsNumber()
+  @IsOptional()
+  consumptionRatio?: number;
+
+  @IsString()
+  @IsOptional()
+  logDate?: string;
+
   @IsDefined()
   nutritionData: any;
 
