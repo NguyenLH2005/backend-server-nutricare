@@ -24,19 +24,6 @@ export class DatabaseService implements OnModuleInit, OnModuleDestroy {
     try {
       const client = await this.pool.connect();
       this.logger.log(' Kết nối thành công tới Supabase PostgreSQL!');
-      // Tự động kiểm tra và đảm bảo các cột mới tồn tại khớp với schema.sql
-      await client.query(`
-        ALTER TABLE user_profiles ADD COLUMN IF NOT EXISTS allergies JSONB DEFAULT '[]'::jsonb;
-        ALTER TABLE user_profiles ADD COLUMN IF NOT EXISTS is_obesity_mode BOOLEAN DEFAULT FALSE;
-        ALTER TABLE scan_history ADD COLUMN IF NOT EXISTS original_image_base64 TEXT;
-        ALTER TABLE scan_history ADD COLUMN IF NOT EXISTS food_image_base64 TEXT;
-        ALTER TABLE scan_history ADD COLUMN IF NOT EXISTS label_image_base64 TEXT;
-        ALTER TABLE scan_history ADD COLUMN IF NOT EXISTS ai_suggestion TEXT;
-        ALTER TABLE scan_history ADD COLUMN IF NOT EXISTS serving_units NUMERIC;
-        ALTER TABLE scan_history ADD COLUMN IF NOT EXISTS consumption_ratio NUMERIC DEFAULT 1.0;
-        ALTER TABLE scan_history ADD COLUMN IF NOT EXISTS log_date DATE;
-      `);
-      this.logger.log(' Đã đồng bộ cấu trúc bảng user_profiles và scan_history mới nhất.');
       client.release();
     } catch (error: any) {
       this.logger.error(' Lỗi kết nối Supabase PostgreSQL:', error?.message || String(error));
