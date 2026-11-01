@@ -1,4 +1,4 @@
-import { IsArray, IsNotEmpty, IsNumber, IsObject, IsString, ValidateNested } from 'class-validator';
+import { IsArray, IsOptional, IsNotEmpty, IsNumber, IsObject, IsString, ValidateNested } from 'class-validator';
 import { Type } from 'class-transformer';
 
 export class UserDto {
@@ -45,6 +45,14 @@ export class Metrics100gDto {
   diseaseImpact: DiseaseImpactDto[];
 }
 
+export class SuggestedSupplementDto {
+  @IsString()
+  group: string;
+
+  @IsString()
+  recommendation: string;
+}
+
 export class FoodDto {
   @IsString()
   @IsNotEmpty()
@@ -65,6 +73,12 @@ export class FoodDto {
   @ValidateNested()
   @Type(() => Metrics100gDto)
   metrics100g: Metrics100gDto;
+
+  @IsArray()
+  @IsOptional()
+  @ValidateNested({ each: true })
+  @Type(() => SuggestedSupplementDto)
+  suggestedSupplements?: SuggestedSupplementDto[];
 }
 
 export class SuggestNutritionDto {
