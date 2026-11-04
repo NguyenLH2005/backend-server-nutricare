@@ -29,3 +29,5 @@ Thumbs.db
 *.iml
 *.sublime-project
 *.sublime-workspace
+
+*.tsbuildinfo
