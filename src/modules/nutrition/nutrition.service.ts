@@ -44,7 +44,7 @@ QUY TẮC QUAN TRỌNG VỀ KHỐI LƯỢNG:
 
 HÃY VIẾT MỘT ĐOẠN TƯ VẤN NGẮN GỌN (3-4 CÂU TIẾNG VIỆT, LIỀN MẠCH, TỰ NHIÊN) TUÂN THỦ CẤU TRÚC SAU:
 
-1. VẾ 1: "[Tên thực phẩm] là thực phẩm cung cấp chủ yếu [mainGroups]. Khẩu phần [actualWeight_g hoặc holdingWeight_g]g [Tên thực phẩm] chiếm [caloriesPercent]% lượng calo bạn cần nạp trong 1 ngày, cùng với đó là [mainGroupsPercent]% lượng [nhóm] cần trong 1 ngày của bạn." (Nếu là nhóm Vitamin và khoáng chất thì không cần ghi % của nhóm này, chỉ ghi % calo).
+1. VẾ 1: "[Tên thực phẩm] cung cấp chủ yếu [mainGroups]. Khẩu phần [actualWeight_g hoặc holdingWeight_g]g [Tên thực phẩm] chiếm [caloriesPercent]% lượng calo bạn cần nạp trong 1 ngày, cùng với đó là [mainGroupsPercent]% lượng [nhóm] cần trong 1 ngày của bạn." (Nếu là nhóm Vitamin và khoáng chất thì không cần ghi % của nhóm này, chỉ ghi % calo).
 2. VẾ 2: Đọc [diseaseImpact]:
    - Nếu có bệnh: "Tuy nhiên, do bạn bị bệnh [disease], khẩu phần này đã chiếm [percentCeiling]% lượng [nutrient] bạn có thể nạp vào trong 1 ngày." Sau đó đưa ra nhận định uyển chuyển (nếu % thấp thì trấn an yên tâm sử dụng; nếu % cao thì khuyên cân nhắc/tiết chế).
    - Nếu [diseaseImpact] rỗng hoặc người dùng khỏe mạnh: Bỏ qua câu trên và khẳng định thực phẩm lành mạnh, an tâm dùng.
