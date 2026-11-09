@@ -24,10 +24,10 @@ export class SyncService {
           updated_at
         ) VALUES (
           $1, $2, $3, $4, $5, $6, $7,
-          $8, $9, $10, $11, $12,
+          $8::jsonb, $9, $10, $11, $12,
           $13, $14, $15, $16,
           $17, $18, $19, $20,
-          $21, $22,
+          $21::jsonb, $22,
           NOW()
         )
         ON CONFLICT (user_id) DO UPDATE SET
@@ -85,7 +85,7 @@ export class SyncService {
               UPDATE scan_history SET
                 food_name = $1,
                 weight = $2,
-                nutrition_data = $3,
+                nutrition_data = $3::jsonb,
                 main_group = $4,
                 original_image_base64 = COALESCE($5, scan_history.original_image_base64),
                 food_image_base64 = COALESCE($6, scan_history.food_image_base64),
@@ -121,7 +121,7 @@ export class SyncService {
                 original_image_base64, food_image_base64, label_image_base64, ai_suggestion,
                 serving_units, consumption_ratio, log_date,
                 created_at, updated_at
-              ) VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, $12, $13, $14, NOW());
+              ) VALUES ($1, $2, $3, $4, $5::jsonb, $6, $7, $8, $9, $10, $11, $12, $13, $14, NOW());
             `;
             await this.db.query(insertQuery, [
               userId,

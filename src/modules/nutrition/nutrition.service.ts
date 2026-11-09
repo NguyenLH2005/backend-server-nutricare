@@ -38,6 +38,10 @@ Dưới đây là dữ liệu JSON hồ sơ người dùng và nguyên liệu:
 ${inputJsonStr}
 \`\`\`
 
+QUY TẮC QUAN TRỌNG VỀ KHỐI LƯỢNG:
+- Luôn sử dụng khối lượng khẩu phần ăn thực tế [actualWeight_g hoặc holdingWeight_g]g mà người dùng đã chọn. TUYỆT ĐỐI KHÔNG đề cập hay sử dụng con số 100g.
+- Các chỉ số % (caloriesPercent, mainGroupsPercent, diseaseImpact) trong dữ liệu đã được tính toán chính xác theo đúng khối lượng thực tế này.
+
 HÃY VIẾT MỘT ĐOẠN TƯ VẤN NGẮN GỌN (3-4 CÂU TIẾNG VIỆT, LIỀN MẠCH, TỰ NHIÊN) TUÂN THỦ CẤU TRÚC SAU:
 
 1. VẾ 1: "[Tên thực phẩm] là thực phẩm cung cấp chủ yếu [mainGroups]. Khẩu phần [actualWeight_g hoặc holdingWeight_g]g [Tên thực phẩm] chiếm [caloriesPercent]% lượng calo bạn cần nạp trong 1 ngày, cùng với đó là [mainGroupsPercent]% lượng [nhóm] cần trong 1 ngày của bạn." (Nếu là nhóm Vitamin và khoáng chất thì không cần ghi % của nhóm này, chỉ ghi % calo).
