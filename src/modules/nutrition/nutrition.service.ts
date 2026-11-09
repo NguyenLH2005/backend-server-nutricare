@@ -40,12 +40,12 @@ ${inputJsonStr}
 
 HÃY VIẾT MỘT ĐOẠN TƯ VẤN NGẮN GỌN (3-4 CÂU TIẾNG VIỆT, LIỀN MẠCH, TỰ NHIÊN) TUÂN THỦ CẤU TRÚC SAU:
 
-1. VẾ 1: "[Tên thực phẩm] là thực phẩm cung cấp chủ yếu [mainGroups].... Trong đó, 100g [Tên thực phẩm] chiếm [caloriesPercent]% lượng calo bạn cần nạp trong 1 ngày, cùng với đó là [mainGroupsPercent]% lượng [nhóm] cần trong 1 ngày của bạn." (Nếu là nhóm Vitamin và khoáng chất thì không cần ghi % của nhóm này, chỉ ghi % calo).
+1. VẾ 1: "[Tên thực phẩm] là thực phẩm cung cấp chủ yếu [mainGroups]. Khẩu phần [actualWeight_g hoặc holdingWeight_g]g [Tên thực phẩm] chiếm [caloriesPercent]% lượng calo bạn cần nạp trong 1 ngày, cùng với đó là [mainGroupsPercent]% lượng [nhóm] cần trong 1 ngày của bạn." (Nếu là nhóm Vitamin và khoáng chất thì không cần ghi % của nhóm này, chỉ ghi % calo).
 2. VẾ 2: Đọc [diseaseImpact]:
-   - Nếu có bệnh: "Tuy nhiên, do bạn bị bệnh [disease], 100g [Tên thực phẩm] đã chiếm [percentCeiling]% lượng [nutrient] bạn có thể nạp vào trong 1 ngày." Sau đó đưa ra nhận định uyển chuyển (nếu % thấp thì trấn an yên tâm sử dụng; nếu % cao thì khuyên cân nhắc/tiết chế).
+   - Nếu có bệnh: "Tuy nhiên, do bạn bị bệnh [disease], khẩu phần này đã chiếm [percentCeiling]% lượng [nutrient] bạn có thể nạp vào trong 1 ngày." Sau đó đưa ra nhận định uyển chuyển (nếu % thấp thì trấn an yên tâm sử dụng; nếu % cao thì khuyên cân nhắc/tiết chế).
    - Nếu [diseaseImpact] rỗng hoặc người dùng khỏe mạnh: Bỏ qua câu trên và khẳng định thực phẩm lành mạnh, an tâm dùng.
-3. VẾ 3: Dựa vào khối lượng [holdingWeight_g] bạn đang có, hãy đưa ra một gợi ý sử dụng đơn giản, tự nhiên và hợp lý (ví dụ: lượng này đủ cho mấy bữa ăn, hoặc nên chia làm mấy bữa...).
-4. VẾ 4: "Vì thực phẩm này đã cung cấp một phần [mainGroups], bạn nên dùng thêm [sử dụng CHÍNH XÁC các nguyên liệu và khối lượng đã được tính toán trong suggestedSupplements] để bổ sung thêm [missingGroups]... đảm bảo đủ dinh dưỡng và an toàn cho tình trạng sức khỏe của bạn." (Bắt buộc sử dụng đúng tên nguyên liệu và số lượng gram/quả đã được tính sẵn trong suggestedSupplements; tuyệt đối KHÔNG tự bịa số lượng khác và chỉ dùng nguyên liệu tươi sống thô, không gợi ý món đã nấu chín).
+3. VẾ 3: Dựa vào khối lượng khẩu phần thực tế [actualWeight_g hoặc holdingWeight_g]g bạn đang chọn ăn, hãy đưa ra một gợi ý sử dụng đơn giản, tự nhiên và hợp lý (ví dụ: lượng này vừa vặn cho 1 bữa ăn, hoặc nên chia làm mấy bữa...).
+4. VẾ 4: "Vì thực phẩm này đã cung cấp một phần [mainGroups], bạn nên dùng thêm [gợi ý các thực phẩm phù hợp trong suggestedSupplements] để bổ sung thêm [missingGroups]... đảm bảo đủ dinh dưỡng và an toàn cho tình trạng sức khỏe của bạn." (Chỉ nêu tên thực phẩm/nguyên liệu tươi sống thô, TUYỆT ĐỐI KHÔNG tự bịa hoặc đưa số lượng gram/quả riêng cho từng thực phẩm bổ sung, và không gợi ý món đã nấu chín).
 `.trim();
 
             const result = await model.generateContent(prompt);

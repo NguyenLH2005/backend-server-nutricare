@@ -59,7 +59,12 @@ export class FoodDto {
   name: string;
 
   @IsNumber()
-  holdingWeight_g: number;
+  @IsOptional()
+  holdingWeight_g?: number;
+
+  @IsNumber()
+  @IsOptional()
+  actualWeight_g?: number;
 
   @IsArray()
   @IsString({ each: true })
@@ -70,9 +75,16 @@ export class FoodDto {
   missingGroups: string[];
 
   @IsObject()
+  @IsOptional()
   @ValidateNested()
   @Type(() => Metrics100gDto)
-  metrics100g: Metrics100gDto;
+  metrics100g?: Metrics100gDto;
+
+  @IsObject()
+  @IsOptional()
+  @ValidateNested()
+  @Type(() => Metrics100gDto)
+  metricsActual?: Metrics100gDto;
 
   @IsArray()
   @IsOptional()
