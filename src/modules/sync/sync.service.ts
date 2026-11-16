@@ -1,12 +1,24 @@
-import { Injectable, Logger } from '@nestjs/common';
+import { Injectable, Logger, OnModuleInit } from '@nestjs/common';
 import { DatabaseService } from '../../database/database.service';
 import { SyncBackupDto } from './dto/sync-backup.dto';
 
 @Injectable()
-export class SyncService {
+export class SyncService implements OnModuleInit {
   private readonly logger = new Logger(SyncService.name);
 
   constructor(private readonly db: DatabaseService) {}
+
+  async onModuleInit() {
+    try {
+      await this.db.query(
+        'ALTER TABLE scan_history ADD COLUMN IF NOT EXISTS cooking_method VARCHAR(50);',
+      );
+    } catch (error: any) {
+      this.logger.warn(
+        `Không thể tự động kiểm tra cột cooking_method: ${error?.message || String(error)}`,
+      );
+    }
+  }
 
   async backupData(userId: string, dto: SyncBackupDto) {
     const syncedLocalIds: number[] = [];
@@ -95,8 +107,9 @@ export class SyncService {
                 consumption_ratio = COALESCE($10, scan_history.consumption_ratio),
                 log_date = COALESCE($11, scan_history.log_date),
                 is_in_menu = COALESCE($12, scan_history.is_in_menu),
+                cooking_method = COALESCE($13, scan_history.cooking_method),
                 updated_at = NOW()
-              WHERE user_id = $13 AND local_id = $14;
+              WHERE user_id = $14 AND local_id = $15;
             `;
             await this.db.query(updateQuery, [
               scan.foodName,
@@ -111,6 +124,7 @@ export class SyncService {
               scan.consumptionRatio ?? 1.0,
               scan.logDate ?? null,
               scan.isInMenu ?? null,
+              scan.cookingMethod ?? null,
               userId,
               scan.localId,
             ]);
@@ -121,9 +135,9 @@ export class SyncService {
               INSERT INTO scan_history (
                 user_id, local_id, food_name, weight, nutrition_data, main_group,
                 original_image_base64, food_image_base64, label_image_base64, ai_suggestion,
-                serving_units, consumption_ratio, log_date, is_in_menu,
+                serving_units, consumption_ratio, log_date, is_in_menu, cooking_method,
                 created_at, updated_at
-              ) VALUES ($1, $2, $3, $4, $5::jsonb, $6, $7, $8, $9, $10, $11, $12, $13, $14, $15, NOW());
+              ) VALUES ($1, $2, $3, $4, $5::jsonb, $6, $7, $8, $9, $10, $11, $12, $13, $14, $15, $16, NOW());
             `;
             await this.db.query(insertQuery, [
               userId,
@@ -140,6 +154,7 @@ export class SyncService {
               scan.consumptionRatio ?? 1.0,
               effectiveLogDate,
               scan.isInMenu ?? false,
+              scan.cookingMethod ?? null,
               scan.createdAt || new Date().toISOString(),
             ]);
           }
@@ -186,6 +201,7 @@ export class SyncService {
         consumption_ratio::float AS consumption_ratio,
         log_date::text AS log_date,
         COALESCE(is_in_menu, TRUE) AS is_in_menu,
+        cooking_method,
         created_at 
       FROM scan_history 
       WHERE user_id = $1 

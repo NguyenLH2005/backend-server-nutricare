@@ -30,7 +30,7 @@ export class DiseaseImpactDto {
   percentCeiling: number;
 }
 
-export class Metrics100gDto {
+export class NutritionMetricsDto {
   @IsNumber()
   caloriesPercent: number;
 
@@ -77,14 +77,14 @@ export class FoodDto {
   @IsObject()
   @IsOptional()
   @ValidateNested()
-  @Type(() => Metrics100gDto)
-  metrics100g?: Metrics100gDto;
+  @Type(() => NutritionMetricsDto)
+  metrics100g?: NutritionMetricsDto;
 
   @IsObject()
   @IsOptional()
   @ValidateNested()
-  @Type(() => Metrics100gDto)
-  metricsActual?: Metrics100gDto;
+  @Type(() => NutritionMetricsDto)
+  metricsActual?: NutritionMetricsDto;
 
   @IsArray()
   @IsOptional()

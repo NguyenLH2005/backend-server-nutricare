@@ -17,7 +17,7 @@ export class NutritionService {
 
     async generateNutritionAdvice(
         dto: SuggestNutritionDto,
-    ): Promise<{ suggestion: string; rawResponse?: string }> {
+    ): Promise<{ suggestion: string }> {
         try {
             const model = this.genAI.getGenerativeModel({
                 model: "gemini-3.5-flash-lite",
@@ -46,7 +46,7 @@ HÃY VIẾT MỘT ĐOẠN TƯ VẤN NGẮN GỌN (3-4 CÂU TIẾNG VIỆT, LIỀ
 
 1. VẾ 1: "[Tên thực phẩm] cung cấp chủ yếu [mainGroups]. Khẩu phần [actualWeight_g hoặc holdingWeight_g]g [Tên thực phẩm] chiếm [caloriesPercent]% lượng calo bạn cần nạp trong 1 ngày, cùng với đó là [mainGroupsPercent]% lượng [nhóm] cần trong 1 ngày của bạn." (Nếu là nhóm Vitamin và khoáng chất thì không cần ghi % của nhóm này, chỉ ghi % calo).
 2. VẾ 2: Đọc [diseaseImpact]:
-   - Nếu có bệnh: "Tuy nhiên, do bạn bị bệnh [disease], khẩu phần này đã chiếm [percentCeiling]% lượng [nutrient] bạn có thể nạp vào trong 1 ngày." Sau đó đưa ra nhận định uyển chuyển (nếu % thấp thì trấn an yên tâm sử dụng; nếu % cao thì khuyên cân nhắc/tiết chế).
+   - Nếu có bệnh: "Với tình trạng bệnh [disease] hiện tại của bạn, khẩu phần này đã chiếm [percentCeiling]% lượng [nutrient] bạn có thể nạp vào trong 1 ngày." Sau đó đưa ra nhận định uyển chuyển (nếu % thấp thì trấn an yên tâm sử dụng; nếu % cao thì khuyên cân nhắc/tiết chế).
    - Nếu [diseaseImpact] rỗng hoặc người dùng khỏe mạnh: Bỏ qua câu trên và khẳng định thực phẩm lành mạnh, an tâm dùng.
 3. VẾ 3: Dựa vào khối lượng khẩu phần thực tế [actualWeight_g hoặc holdingWeight_g]g bạn đang chọn ăn, hãy đưa ra một gợi ý sử dụng đơn giản, tự nhiên và hợp lý (ví dụ: lượng này vừa vặn cho 1 bữa ăn, hoặc nên chia làm mấy bữa...).
 4. VẾ 4: "Vì thực phẩm này đã cung cấp một phần [mainGroups], bạn nên dùng thêm [gợi ý các thực phẩm phù hợp trong suggestedSupplements] để bổ sung thêm [missingGroups]... đảm bảo đủ dinh dưỡng và an toàn cho tình trạng sức khỏe của bạn." (Chỉ nêu tên thực phẩm/nguyên liệu tươi sống thô, TUYỆT ĐỐI KHÔNG tự bịa hoặc đưa số lượng gram/quả riêng cho từng thực phẩm bổ sung, và không gợi ý món đã nấu chín).

@@ -7,7 +7,7 @@ import { DatabaseService } from '../../database/database.service';
 @Injectable()
 export class JwtStrategy extends PassportStrategy(Strategy) {
   constructor(
-    private readonly configService: ConfigService,
+    configService: ConfigService,
     private readonly db: DatabaseService,
   ) {
     super({
