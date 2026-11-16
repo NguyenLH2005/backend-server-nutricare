@@ -24,6 +24,10 @@ export class ScanSyncItemDto {
   @IsOptional()
   logDate?: string;
 
+  @IsBoolean()
+  @IsOptional()
+  isInMenu?: boolean;
+
   @IsDefined()
   nutritionData: any;
 

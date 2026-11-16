@@ -59,6 +59,10 @@ CREATE TABLE IF NOT EXISTS scan_history (
     food_image_base64 TEXT,
     label_image_base64 TEXT,
     ai_suggestion TEXT,
+    serving_units NUMERIC,
+    consumption_ratio NUMERIC DEFAULT 1.0,
+    log_date VARCHAR(20),
+    is_in_menu BOOLEAN DEFAULT FALSE,
     created_at TIMESTAMP WITH TIME ZONE DEFAULT NOW(),
     updated_at TIMESTAMP WITH TIME ZONE DEFAULT NOW()
 );
@@ -68,6 +72,10 @@ ALTER TABLE scan_history ADD COLUMN IF NOT EXISTS original_image_base64 TEXT;
 ALTER TABLE scan_history ADD COLUMN IF NOT EXISTS food_image_base64 TEXT;
 ALTER TABLE scan_history ADD COLUMN IF NOT EXISTS label_image_base64 TEXT;
 ALTER TABLE scan_history ADD COLUMN IF NOT EXISTS ai_suggestion TEXT;
+ALTER TABLE scan_history ADD COLUMN IF NOT EXISTS serving_units NUMERIC;
+ALTER TABLE scan_history ADD COLUMN IF NOT EXISTS consumption_ratio NUMERIC DEFAULT 1.0;
+ALTER TABLE scan_history ADD COLUMN IF NOT EXISTS log_date VARCHAR(20);
+ALTER TABLE scan_history ADD COLUMN IF NOT EXISTS is_in_menu BOOLEAN DEFAULT TRUE;
 
 -- Tạo Index để tối ưu tốc độ truy vấn khi đồng bộ dữ liệu
 CREATE INDEX IF NOT EXISTS idx_users_google_id ON users(google_id);

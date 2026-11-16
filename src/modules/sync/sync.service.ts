@@ -94,8 +94,9 @@ export class SyncService {
                 serving_units = COALESCE($9, scan_history.serving_units),
                 consumption_ratio = COALESCE($10, scan_history.consumption_ratio),
                 log_date = COALESCE($11, scan_history.log_date),
+                is_in_menu = COALESCE($12, scan_history.is_in_menu),
                 updated_at = NOW()
-              WHERE user_id = $12 AND local_id = $13;
+              WHERE user_id = $13 AND local_id = $14;
             `;
             await this.db.query(updateQuery, [
               scan.foodName,
@@ -109,6 +110,7 @@ export class SyncService {
               scan.servingUnits ?? null,
               scan.consumptionRatio ?? 1.0,
               scan.logDate ?? null,
+              scan.isInMenu ?? null,
               userId,
               scan.localId,
             ]);
@@ -119,9 +121,9 @@ export class SyncService {
               INSERT INTO scan_history (
                 user_id, local_id, food_name, weight, nutrition_data, main_group,
                 original_image_base64, food_image_base64, label_image_base64, ai_suggestion,
-                serving_units, consumption_ratio, log_date,
+                serving_units, consumption_ratio, log_date, is_in_menu,
                 created_at, updated_at
-              ) VALUES ($1, $2, $3, $4, $5::jsonb, $6, $7, $8, $9, $10, $11, $12, $13, $14, NOW());
+              ) VALUES ($1, $2, $3, $4, $5::jsonb, $6, $7, $8, $9, $10, $11, $12, $13, $14, $15, NOW());
             `;
             await this.db.query(insertQuery, [
               userId,
@@ -137,6 +139,7 @@ export class SyncService {
               scan.servingUnits ?? null,
               scan.consumptionRatio ?? 1.0,
               effectiveLogDate,
+              scan.isInMenu ?? false,
               scan.createdAt || new Date().toISOString(),
             ]);
           }
@@ -182,6 +185,7 @@ export class SyncService {
         serving_units::float AS serving_units,
         consumption_ratio::float AS consumption_ratio,
         log_date::text AS log_date,
+        COALESCE(is_in_menu, TRUE) AS is_in_menu,
         created_at 
       FROM scan_history 
       WHERE user_id = $1 
