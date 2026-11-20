@@ -63,7 +63,6 @@ CREATE TABLE IF NOT EXISTS scan_history (
     consumption_ratio NUMERIC DEFAULT 1.0,
     log_date VARCHAR(20),
     is_in_menu BOOLEAN DEFAULT FALSE,
-    cooking_method VARCHAR(50),
     created_at TIMESTAMP WITH TIME ZONE DEFAULT NOW(),
     updated_at TIMESTAMP WITH TIME ZONE DEFAULT NOW()
 );
@@ -77,7 +76,6 @@ ALTER TABLE scan_history ADD COLUMN IF NOT EXISTS serving_units NUMERIC;
 ALTER TABLE scan_history ADD COLUMN IF NOT EXISTS consumption_ratio NUMERIC DEFAULT 1.0;
 ALTER TABLE scan_history ADD COLUMN IF NOT EXISTS log_date VARCHAR(20);
 ALTER TABLE scan_history ADD COLUMN IF NOT EXISTS is_in_menu BOOLEAN DEFAULT FALSE;
-ALTER TABLE scan_history ADD COLUMN IF NOT EXISTS cooking_method VARCHAR(50);
 
 -- Tạo Index để tối ưu tốc độ truy vấn khi đồng bộ dữ liệu
 CREATE INDEX IF NOT EXISTS idx_users_google_id ON users(google_id);

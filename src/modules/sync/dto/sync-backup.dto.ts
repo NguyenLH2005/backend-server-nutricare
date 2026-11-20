@@ -28,10 +28,6 @@ export class ScanSyncItemDto {
   @IsOptional()
   isInMenu?: boolean;
 
-  @IsString()
-  @IsOptional()
-  cookingMethod?: string;
-
   @IsDefined()
   nutritionData: any;
 
